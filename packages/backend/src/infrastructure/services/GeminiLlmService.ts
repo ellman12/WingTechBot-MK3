@@ -5,8 +5,7 @@ import { resolveAuthorNames } from "@core/utils/batchUtils.js";
 import { type GenerateContentConfig, GoogleGenAI } from "@google/genai";
 import type { Message, TextChannel } from "discord.js";
 
-//gemini-2.5-pro is another option but is much slower.
-const model = "gemini-2.5-flash";
+const model = "gemini-3.6-flash";
 
 export type GeminiLlmService = {
     readonly generateResponse: (message: Message, previousMessages?: DBMessage[], systemInstruction?: string) => Promise<string>;
@@ -16,6 +15,10 @@ export type GeminiLlmService = {
 export type GeminiLlmServiceDeps = {
     readonly config: Config;
     readonly discordChatService: DiscordChatService;
+};
+
+const contentConfig: GenerateContentConfig = {
+    tools: [{ codeExecution: {} }, { urlContext: {} }],
 };
 
 export const createGeminiLlmService = ({ config, discordChatService }: GeminiLlmServiceDeps): GeminiLlmService => {
@@ -43,8 +46,8 @@ export const createGeminiLlmService = ({ config, discordChatService }: GeminiLlm
         const formattedInput = `${nameFor(message.author.id)}: ${input}`;
 
         const config: GenerateContentConfig = {
+            ...contentConfig,
             systemInstruction,
-            tools: [{ googleSearch: {} }, { codeExecution: {} }, { urlContext: {} }],
         };
         const chat = ai.chats.create({ model, history, config });
         const response = await chat.sendMessage({ message: formattedInput });
@@ -53,10 +56,7 @@ export const createGeminiLlmService = ({ config, discordChatService }: GeminiLlm
 
     //Generates a standalone message, from our system instructions or otherwise.
     async function generateStandaloneMessage(input: string) {
-        const config: GenerateContentConfig = {
-            tools: [{ googleSearch: {} }, { codeExecution: {} }, { urlContext: {} }],
-        };
-
+        const config = contentConfig;
         const response = await ai.models.generateContent({ model, contents: input, config });
         return response.text ?? "";
     }
