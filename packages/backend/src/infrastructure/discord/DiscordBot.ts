@@ -241,7 +241,7 @@ export const createDiscordBot = async ({
 
             if (config.server.environment === "production") {
                 const systemInstruction = await llmInstructionRepo.getInstruction("discordStatus");
-                // Don't block on discord status update.
+
                 geminiLlmService
                     .generateStandaloneMessage(systemInstruction)
                     .then(async status => {
@@ -251,10 +251,9 @@ export const createDiscordBot = async ({
                     .catch(async error => {
                         console.error("❌ Failed to generate Discord status:", error);
 
-                        // Use a fallback random status if the LLM fails to generate one.
                         const fallbackStatuses = ["meow", "mrrow", "purrr", "woof", "napping"];
 
-                        const randomStatus: string = fallbackStatuses[Math.floor(Math.random() * fallbackStatuses.length)]!;
+                        const randomStatus = fallbackStatuses[Math.floor(Math.random() * fallbackStatuses.length)]!;
                         console.log(`✏ Setting Discord status to fallback: "${randomStatus}"`);
                         await client.user!.setActivity(randomStatus);
                     });
