@@ -5,8 +5,7 @@ import { resolveAuthorNames } from "@core/utils/batchUtils.js";
 import { type GenerateContentConfig, GoogleGenAI } from "@google/genai";
 import type { Message, TextChannel } from "discord.js";
 
-//gemini-2.5-pro is another option but is much slower.
-const model = "gemini-2.5-flash";
+const model = "gemini-3.6-flash";
 
 export type GeminiLlmService = {
     readonly generateResponse: (message: Message, previousMessages?: DBMessage[], systemInstruction?: string) => Promise<string>;
