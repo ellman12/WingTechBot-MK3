@@ -241,9 +241,22 @@ export const createDiscordBot = async ({
 
             if (config.server.environment === "production") {
                 const systemInstruction = await llmInstructionRepo.getInstruction("discordStatus");
-                const status = await geminiLlmService.generateStandaloneMessage(systemInstruction);
-                console.log(`✏ Setting Discord status to: "${status}"`);
-                client.user!.setActivity(status);
+
+                geminiLlmService
+                    .generateStandaloneMessage(systemInstruction)
+                    .then(async status => {
+                        console.log(`✏ Setting Discord status to: "${status}"`);
+                        await client.user!.setActivity(status);
+                    })
+                    .catch(async error => {
+                        console.error("❌ Failed to generate Discord status:", error);
+
+                        const fallbackStatuses = ["meow", "mrrow", "purrr", "woof", "napping"];
+
+                        const randomStatus = fallbackStatuses[Math.floor(Math.random() * fallbackStatuses.length)]!;
+                        console.log(`✏ Setting Discord status to fallback: "${randomStatus}"`);
+                        await client.user!.setActivity(randomStatus);
+                    });
 
                 const description = `Version: ${process.env.GIT_TAG}\nCommit: ${process.env.GIT_COMMIT}\nhttps://github.com/ellman12/WingTechBot-MK3`;
                 console.log(`Setting Discord bot description to ${description}`);
