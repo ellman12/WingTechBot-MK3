@@ -17,6 +17,10 @@ export type GeminiLlmServiceDeps = {
     readonly discordChatService: DiscordChatService;
 };
 
+const contentConfig: GenerateContentConfig = {
+    tools: [{ codeExecution: {} }, { urlContext: {} }],
+};
+
 export const createGeminiLlmService = ({ config, discordChatService }: GeminiLlmServiceDeps): GeminiLlmService => {
     const botId = config.discord.clientId;
     const apiKey = config.llm.apiKey;
@@ -42,8 +46,8 @@ export const createGeminiLlmService = ({ config, discordChatService }: GeminiLlm
         const formattedInput = `${nameFor(message.author.id)}: ${input}`;
 
         const config: GenerateContentConfig = {
+            ...contentConfig,
             systemInstruction,
-            tools: [{ googleSearch: {} }, { codeExecution: {} }, { urlContext: {} }],
         };
         const chat = ai.chats.create({ model, history, config });
         const response = await chat.sendMessage({ message: formattedInput });
@@ -52,10 +56,7 @@ export const createGeminiLlmService = ({ config, discordChatService }: GeminiLlm
 
     //Generates a standalone message, from our system instructions or otherwise.
     async function generateStandaloneMessage(input: string) {
-        const config: GenerateContentConfig = {
-            tools: [{ googleSearch: {} }, { codeExecution: {} }, { urlContext: {} }],
-        };
-
+        const config = contentConfig;
         const response = await ai.models.generateContent({ model, contents: input, config });
         return response.text ?? "";
     }
