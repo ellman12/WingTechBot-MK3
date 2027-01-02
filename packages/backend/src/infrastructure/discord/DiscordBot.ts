@@ -246,16 +246,16 @@ export const createDiscordBot = async ({
                     .generateStandaloneMessage(systemInstruction)
                     .then(async status => {
                         console.log(`✏ Setting Discord status to: "${status}"`);
-                        await client.user!.setActivity(status);
+                        client.user!.setActivity(status);
                     })
                     .catch(async error => {
                         console.error("❌ Failed to generate Discord status:", error);
 
-                        const fallbackStatuses = ["meow", "mrrow", "purrr", "woof", "napping"];
+                        const fallbackStatuses = ["meow", "mrrow", "purrr", "napping"];
 
                         const randomStatus = fallbackStatuses[Math.floor(Math.random() * fallbackStatuses.length)]!;
                         console.log(`✏ Setting Discord status to fallback: "${randomStatus}"`);
-                        await client.user!.setActivity(randomStatus);
+                        client.user!.setActivity(randomStatus);
                     });
 
                 const description = `Version: ${process.env.GIT_TAG}\nCommit: ${process.env.GIT_COMMIT}\nhttps://github.com/ellman12/WingTechBot-MK3`;

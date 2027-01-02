@@ -29,7 +29,12 @@ export const createGeminiLlmService = ({ config, discordChatService }: GeminiLlm
         throw new Error("Missing LLM API key in createLlmChatService");
     }
 
-    const ai = new GoogleGenAI({ apiKey });
+    const ai = new GoogleGenAI({
+        apiKey,
+        httpOptions: {
+            retryOptions: { attempts: 10 },
+        },
+    });
 
     //Generates a response to a Discord message with optional previous messages from the DB.
     async function generateResponse(message: Message, messages: DBMessage[] = [], systemInstruction = "") {
